@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - ABS Vidhya Mandhir Election Portal{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Header -->
+    <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h1 class="h2 fw-extrabold mb-0 text-gradient">Election Dashboard</h1>
+            <p class="text-muted mb-0">Monitor live results, export data, and manage overall configuration.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin_export') }}" class="btn btn-success rounded-3 d-inline-flex align-items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i> Export Results
+            </a>
+            <button type="button" class="btn btn-outline-danger rounded-3 d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#resetElectionModal">
+                <i class="fa-solid fa-rotate"></i> Reset Election
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Overview -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="metric-card d-flex align-items-center justify-content-between">
+            <div>
+                <span class="d-block text-muted small fw-semibold text-uppercase">Total Votes Cast</span>
+                <span class="display-6 fw-bold text-gradient">{{ total_votes }}</span>
+            </div>
+            <div class="metric-icon-box bg-primary-subtle text-primary">
+                <i class="fa-solid fa-check-to-slot fs-3"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card d-flex align-items-center justify-content-between">
+            <div>
+                <span class="d-block text-muted small fw-semibold text-uppercase">Candidates Configured</span>
+                <span class="display-6 fw-bold text-gradient">{{ total_candidates }}</span>
+            </div>
+            <div class="metric-icon-box bg-info-subtle text-info">
+                <i class="fa-solid fa-user-tie fs-3"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card d-flex align-items-center justify-content-between">
+            <div>
+                <span class="d-block text-muted small fw-semibold text-uppercase">Election Positions</span>
+                <span class="display-6 fw-bold text-gradient">{{ positions|length }}</span>
+            </div>
+            <div class="metric-icon-box bg-success-subtle text-success">
+                <i class="fa-solid fa-sitemap fs-3"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-5">
+    <!-- Left Column: Results breakdown and charts -->
+    <div class="col-lg-8">
+        <h3 class="h4 fw-bold mb-4 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-chart-simple text-primary"></i> Voting Breakdowns
+        </h3>
+
+        {% for position in positions %}
+        <div class="card border-0 rounded-4 shadow-sm mb-4 p-4" style="background-color: var(--bg-card); color: var(--text-primary);">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center border-bottom pb-3 mb-4" style="border-color: var(--border-color) !important;">
+                <h4 class="h5 fw-bold mb-0 text-gradient">{{ position }}</h4>
+                <!-- Winner badge if vote count is positive -->
+                {% set winner = winners.get(position) %}
+                {% if winner and winner.votes > 0 %}
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 mt-2 mt-sm-0">
+                    <i class="fa-solid fa-trophy me-1"></i> Winner: {{ winner.name }} ({{ winner.votes }} votes)
+                </span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 mt-2 mt-sm-0">
+                    <i class="fa-solid fa-circle-minus me-1"></i> No votes cast
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Chart Canvas -->
+            <div class="chart-container position-relative mb-4" style="height:250px;">
+                <canvas id="chart-{{ loop.index0 }}"></canvas>
+            </div>
+
+            <!-- Table breakdown -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Candidate</th>
+                            <th class="text-center">Class</th>
+                            <th class="text-end">Votes</th>
+                            <th class="text-end" style="width: 120px;">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if position in candidate_votes and candidate_votes[position] %}
+                            {% for cand in candidate_votes[position] %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="symbol-img-container m-0" style="width: 40px; height: 40px; border-width: 1px;">
+                                            {% if cand.symbol_image.startswith('data:') or cand.symbol_image.startswith('http') %}
+                                                <img src="{{ cand.symbol_image }}" alt="Symbol" class="symbol-img">
+                                            {% else %}
+                                                <img src="{{ url_for('static', filename='uploads/' + cand.symbol_image) }}" alt="Symbol" class="symbol-img">
+                                            {% endif %}
+                                        </div>
+                                        <span class="fw-semibold">{{ cand.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="text-center">{{ cand.class }}</td>
+                                <td class="text-end fw-bold">{{ cand.votes }}</td>
+                                <td class="text-end">
+                                    <div class="small fw-semibold">
+                                        {% if total_votes > 0 and winner.votes > 0 %}
+                                            {% set total_position_votes = 0 %}
+                                            {% for c in candidate_votes[position] %}
+                                                {% set total_position_votes = total_position_votes + c.votes %}
+                                            {% endfor %}
+                                            
+                                            {% if total_position_votes > 0 %}
+                                                {{ '%.1f' | format(cand.votes / total_position_votes * 100) }}%
+                                            {% else %}
+                                                0.0%
+                                            {% endif %}
+                                        {% else %}
+                                            0.0%
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No candidates registered for this position.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Right Column: Configurations, Bulk Excel Import -->
+    <div class="col-lg-4">
+        <div class="sticky-top" style="top: 100px; z-index: 1;">
+            
+            <!-- Excel Bulk Import Card -->
+            <div class="card border-0 rounded-4 shadow-sm mb-4 p-4" style="background-color: var(--bg-card); color: var(--text-primary);">
+                <h4 class="h5 fw-bold mb-3 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-file-import text-primary"></i> Bulk Excel Import
+                </h4>
+                <p class="small text-muted mb-4">
+                    Upload a spreadsheet (.xlsx) to register all candidates instantly. The spreadsheet must contain columns for: <strong>name</strong>, <strong>class</strong>, <strong>position</strong>, and optional <strong>symbol_image</strong>.
+                </p>
+
+                <form method="POST" action="{{ url_for('admin_bulk_import') }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="excelFile" class="form-label small fw-semibold text-muted">Select Excel (.xlsx) file</label>
+                        <input class="form-control" type="file" id="excelFile" name="file" accept=".xlsx" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold">
+                        <i class="fa-solid fa-upload me-2"></i> Import Candidates
+                    </button>
+                </form>
+
+                <!-- Excel template format helper -->
+                <div class="mt-4 p-3 bg-body-tertiary rounded-3 border">
+                    <span class="d-block small fw-bold text-muted mb-2 text-uppercase" style="font-size: 0.75rem;">Expected Format Example</span>
+                    <table class="table table-bordered table-sm mb-0 small" style="font-size: 0.75rem;">
+                        <thead>
+                            <tr>
+                                <th>name</th>
+                                <th>class</th>
+                                <th>position</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Alice Carter</td>
+                                <td>Class X-A</td>
+                                <td>SPL</td>
+                            </tr>
+                            <tr>
+                                <td>Bob Smith</td>
+                                <td>Class IX-B</td>
+                                <td>Sports Secretary</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Shortcut Navigation / Reset Card -->
+            <div class="card border-0 rounded-4 shadow-sm p-4" style="background-color: var(--bg-card); color: var(--text-primary);">
+                <h4 class="h5 fw-bold mb-3">Quick Navigation</h4>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin_candidates') }}" class="btn btn-outline-primary py-2.5 rounded-3 fw-bold text-start px-3">
+                        <i class="fa-solid fa-users me-2"></i> Manage Candidates Panel
+                    </a>
+                    <a href="{{ url_for('vote_page') }}" class="btn btn-outline-secondary py-2.5 rounded-3 fw-bold text-start px-3">
+                        <i class="fa-solid fa-check-to-slot me-2"></i> Open Voting Screen
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Reset Election Modal -->
+<div class="modal fade" id="resetElectionModal" tabindex="-1" aria-labelledby="resetElectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow" style="background-color: var(--bg-card); color: var(--text-primary);">
+            <div class="modal-header border-bottom py-3 px-4" style="border-color: var(--border-color) !important;">
+                <h5 class="modal-title fw-bold text-danger" id="resetElectionModalLabel">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> Danger Zone: Reset Election
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <p>Are you absolutely sure you want to reset the election? This action will: </p>
+                <ul class="text-danger fw-semibold">
+                    <li>Permanently delete ALL votes currently cast in the database</li>
+                    <li>Reset the election statistics back to zero</li>
+                </ul>
+                <p class="mb-0 text-muted small">Note: Candidate profiles will NOT be deleted.</p>
+            </div>
+            <div class="modal-footer border-top py-3 px-4" style="border-color: var(--border-color) !important;">
+                <button type="button" class="btn btn-outline-secondary rounded-3 px-4 py-2" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('admin_reset_election') }}">
+                    <button type="submit" class="btn btn-danger rounded-3 px-4 py-2">
+                        <i class="fa-solid fa-trash-can me-2"></i> Yes, Reset Votes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Colors configuration
+    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+    const textColor = isDark ? '#94a3b8' : '#64748b';
+    
+    // Injecting the chart data compiled by backend Flask
+    const rawChartData = {
+        {% for position in positions %}
+            "{{ position }}": {
+                labels: [
+                    {% if position in candidate_votes and candidate_votes[position] %}
+                        {% for cand in candidate_votes[position] %}
+                            "{{ cand.name }}",
+                        {% endfor %}
+                    {% endif %}
+                ],
+                data: [
+                    {% if position in candidate_votes and candidate_votes[position] %}
+                        {% for cand in candidate_votes[position] %}
+                            {{ cand.votes }},
+                        {% endfor %}
+                    {% endif %}
+                ]
+            },
+        {% endfor %}
+    };
+
+    // Render a bar chart for each position section
+    Object.keys(rawChartData).forEach((position, index) => {
+        const ctx = document.getElementById(`chart-${index}`);
+        if (!ctx) return;
+
+        const data = rawChartData[position];
+        
+        // Define a smooth gradient for chart bars
+        const canvasCtx = ctx.getContext('2d');
+        const gradient = canvasCtx.createLinearGradient(0, 0, 0, 200);
+        gradient.addColorStop(0, '#4f46e5'); // Indigo
+        gradient.addColorStop(1, '#06b6d4'); // Cyan
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Votes Received',
+                    data: data.data,
+                    backgroundColor: gradient,
+                    borderRadius: 8,
+                    borderWidth: 0,
+                    barThickness: 35,
+                    maxBarThickness: 45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(context) {
+                                return ` Votes: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            color: textColor,
+                            font: { family: 'Outfit' }
+                        },
+                        grid: { color: gridColor }
+                    },
+                    x: {
+                        ticks: {
+                            color: textColor,
+                            font: { family: 'Outfit', weight: 'bold' }
+                        },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

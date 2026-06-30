@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if candidate else 'Register' }} Candidate - ABS Vidhya Mandhir Election Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        
+        <!-- Back link -->
+        <a href="{{ url_for('admin_candidates') }}" class="btn btn-link text-muted p-0 mb-4 text-decoration-none">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Candidate Directory
+        </a>
+
+        <!-- Form Card -->
+        <div class="card border-0 rounded-4 shadow p-4" style="background-color: var(--bg-card); color: var(--text-primary);">
+            <h2 class="fw-bold mb-4 text-gradient">
+                {{ 'Edit Candidate Profile' if candidate else 'Register New Candidate' }}
+            </h2>
+
+            <form method="POST" action="{{ url_for('admin_edit_candidate', candidate_id=candidate.id) if candidate else url_for('admin_add_candidate') }}" enctype="multipart/form-data">
+                
+                <!-- Candidate Name -->
+                <div class="mb-3">
+                    <label for="name" class="form-label small fw-semibold text-muted">Candidate Full Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ candidate.name if candidate else '' }}" placeholder="Enter full name" required>
+                </div>
+
+                <!-- Class -->
+                <div class="mb-3">
+                    <label for="class" class="form-label small fw-semibold text-muted">Class/Grade *</label>
+                    <input type="text" class="form-control" id="class" name="class" value="{{ candidate.class if candidate else '' }}" placeholder="e.g. Class X-A, Grade 12" required>
+                </div>
+
+                <!-- Position Select Dropdown -->
+                <div class="mb-4">
+                    <label for="position" class="form-label small fw-semibold text-muted">Electoral Position *</label>
+                    <select class="form-select" id="position" name="position" required>
+                        <option value="" disabled {{ 'selected' if not candidate else '' }}>-- Select Position --</option>
+                        {% for pos in positions %}
+                            <option value="{{ pos }}" {{ 'selected' if candidate and candidate.position == pos else '' }}>{{ pos }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Symbol Image input controls -->
+                <div class="mb-4 p-3 bg-body-tertiary rounded-3 border">
+                    <label class="form-label small fw-bold text-uppercase text-muted d-block mb-3">Symbol Image Setup</label>
+                    
+                    {% if candidate %}
+                        <div class="mb-3 d-flex align-items-center gap-3">
+                            <div class="symbol-img-container m-0" style="width: 60px; height: 60px;">
+                                {% if candidate.symbol_image.startswith('data:') or candidate.symbol_image.startswith('http') %}
+                                    <img src="{{ candidate.symbol_image }}" alt="Current symbol" class="symbol-img">
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='uploads/' + candidate.symbol_image) }}" alt="Current symbol" class="symbol-img">
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">Current registered symbol</small>
+                        </div>
+                    {% endif %}
+
+                    <!-- Toggle option: Upload file or URL link -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted d-block">Source Option</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="imageSource" id="sourceUpload" value="upload" checked>
+                            <label class="form-check-label" for="sourceUpload">Upload Image File</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="imageSource" id="sourceUrl" value="url">
+                            <label class="form-check-label" for="sourceUrl">Image Web URL</label>
+                        </div>
+                    </div>
+
+                    <!-- File input -->
+                    <div id="fileInputGroup" class="mb-3">
+                        <label for="symbol_file" class="form-label small fw-semibold text-muted">Upload Image (.png, .jpg, .svg) (optional, defaults to school logo)</label>
+                        <input class="form-control" type="file" id="symbol_file" name="symbol_file" accept="image/*">
+                    </div>
+
+                    <!-- URL input -->
+                    <div id="urlInputGroup" class="mb-3" style="display: none;">
+                        <label for="symbol_url" class="form-label small fw-semibold text-muted">Image Web Link / URL (optional, defaults to school logo)</label>
+                        <input class="form-control" type="url" id="symbol_url" name="symbol_url" placeholder="https://example.com/logo.png">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-bold mt-2">
+                    <i class="fa-solid fa-cloud-arrow-up me-2"></i> {{ 'Save Changes' if candidate else 'Register Candidate' }}
+                </button>
+                
+            </form>
+            
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sourceUpload = document.getElementById('sourceUpload');
+    const sourceUrl = document.getElementById('sourceUrl');
+    const fileInputGroup = document.getElementById('fileInputGroup');
+    const urlInputGroup = document.getElementById('urlInputGroup');
+    
+    const symbolFile = document.getElementById('symbol_file');
+    const symbolUrl = document.getElementById('symbol_url');
+
+    function toggleImageInputs() {
+        if (sourceUpload.checked) {
+            fileInputGroup.style.display = 'block';
+            urlInputGroup.style.display = 'none';
+            
+            symbolUrl.required = false;
+            symbolFile.required = false;
+        } else {
+            fileInputGroup.style.display = 'none';
+            urlInputGroup.style.display = 'block';
+            
+            symbolFile.required = false;
+            symbolUrl.required = false;
+        }
+    }
+
+    if (sourceUpload && sourceUrl) {
+        sourceUpload.addEventListener('change', toggleImageInputs);
+        sourceUrl.addEventListener('change', toggleImageInputs);
+    }
+});
+</script>
+{% endblock %}

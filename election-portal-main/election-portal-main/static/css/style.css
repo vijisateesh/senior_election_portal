@@ -1,0 +1,279 @@
+/* Custom CSS for School Election Portal */
+:root {
+    --font-primary: 'Outfit', sans-serif;
+    
+    /* Theme Light Variables */
+    --bg-app: #f4f6fa;
+    --bg-card: #ffffff;
+    --bg-navbar: rgba(255, 255, 255, 0.85);
+    --border-color: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-muted: #64748b;
+    
+    /* Colors */
+    --primary-color: #4f46e5; /* Indigo */
+    --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    --card-hover-shadow: 0 10px 30px rgba(79, 70, 229, 0.15);
+    --card-selected-shadow: 0 10px 30px rgba(79, 70, 229, 0.25);
+    
+    --transition-speed: 0.3s;
+}
+
+[data-bs-theme="dark"] {
+    /* Theme Dark Variables */
+    --bg-app: #090d16;
+    --bg-card: #121824;
+    --bg-navbar: rgba(18, 24, 36, 0.85);
+    --border-color: #1f293d;
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    --card-hover-shadow: 0 10px 30px rgba(79, 70, 229, 0.2);
+    --card-selected-shadow: 0 10px 30px rgba(79, 70, 229, 0.35);
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+}
+
+/* Typography Helpers */
+.text-gradient {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Navbar glassmorphism */
+.navbar {
+    background-color: var(--bg-navbar) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: var(--border-color) !important;
+    transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+}
+
+.logo-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--primary-gradient) !important;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    padding: 2px;
+}
+
+.nav-link {
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: color 0.2s, background-color 0.2s;
+}
+.nav-link:hover, .nav-link.active {
+    color: var(--primary-color);
+    background-color: rgba(79, 70, 229, 0.08);
+}
+
+/* Theme Toggle Button */
+.btn-theme-toggle {
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+.btn-theme-toggle:hover {
+    background-color: rgba(79, 70, 229, 0.08);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Candidate Card Grid */
+.position-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+    font-weight: 700;
+}
+
+.candidate-card-wrapper {
+    position: relative;
+    cursor: pointer;
+}
+
+.candidate-card {
+    background-color: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--card-shadow);
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.candidate-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(79, 70, 229, 0.5);
+    box-shadow: var(--card-hover-shadow);
+}
+
+.candidate-card.selected {
+    border-color: var(--primary-color);
+    box-shadow: var(--card-selected-shadow);
+    background-color: rgba(79, 70, 229, 0.02);
+}
+
+/* Custom Large radio buttons for card */
+.candidate-card-wrapper input[type="radio"] {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+    opacity: 0.8;
+    z-index: 2;
+}
+
+/* Candidate Image styling */
+.symbol-img-container {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1.25rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--border-color);
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color var(--transition-speed);
+}
+.candidate-card.selected .symbol-img-container {
+    border-color: var(--primary-color);
+}
+.symbol-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.candidate-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.candidate-class {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* Touchscreen Friendly Action Buttons */
+.btn-large-touch {
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 12px;
+    min-width: 200px;
+}
+
+/* Custom styling for alerts & inputs */
+.form-control, .form-select {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-control:focus, .form-select:focus {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+}
+
+/* Admin Dashboard Card styling */
+.metric-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+}
+.metric-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Footer rules */
+.footer {
+    background-color: var(--bg-card);
+    border-color: var(--border-color) !important;
+}
+
+/* Progress bar inside success page */
+.progress-container {
+    height: 6px;
+    background-color: var(--border-color);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    width: 100%;
+    animation: countdown 5s linear forwards;
+}
+
+@keyframes countdown {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+/* Custom error highlight for unselected categories */
+.position-section {
+    border-radius: 20px;
+    padding: 1.5rem;
+    background-color: transparent;
+    transition: all 0.3s;
+    margin-bottom: 2rem;
+}
+.position-section.validation-error {
+    background-color: rgba(239, 68, 68, 0.05);
+    border: 2px dashed var(--danger-color);
+}
+[data-bs-theme="dark"] .position-section.validation-error {
+    background-color: rgba(239, 68, 68, 0.08);
+}

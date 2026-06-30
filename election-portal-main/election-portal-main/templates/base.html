@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ABS Vidhya Mandhir Election Portal{% endblock %}</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons & FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top border-bottom py-3">
+        <div class="container px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('vote_page') }}">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="ABS Vidhya Mandhir Logo" class="brand-logo">
+                <div>
+                    <span class="fw-bold text-gradient">ABS VIDHYA MANDHIR</span>
+                    <small class="d-block text-muted ls-1 text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;">Election Portal senior </small>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-3 mt-3 mt-lg-0">
+                    {% if session.get('admin_logged_in') %}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 rounded-pill d-flex align-items-center gap-2" href="{{ url_for('admin_dashboard') }}">
+                                <i class="fa-solid fa-chart-line text-primary"></i> Admin Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 rounded-pill d-flex align-items-center gap-2" href="{{ url_for('admin_candidates') }}">
+                                <i class="fa-solid fa-users text-primary"></i> Candidates
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-danger px-4 rounded-pill btn-sm d-flex align-items-center gap-2" href="{{ url_for('admin_logout') }}">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 rounded-pill d-flex align-items-center gap-2" href="{{ url_for('vote_page') }}">
+                                <i class="fa-solid fa-check-to-slot text-primary"></i> Vote Screen
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary px-4 rounded-pill btn-sm d-flex align-items-center gap-2" href="{{ url_for('admin_login') }}">
+                                <i class="fa-solid fa-lock"></i> Admin Portal
+                            </a>
+                        </li>
+                    {% endif %}
+                    <!-- Theme Toggle Switcher -->
+                    <li class="nav-item ms-lg-2">
+                        <button class="btn btn-theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                            <i class="fa-solid fa-moon text-secondary fs-5" id="theme-icon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="py-5">
+        <div class="container">
+            <!-- Flash Message Toast/Container -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-md-8 col-lg-6">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-3 p-3 rounded-4" role="alert">
+                                    <div class="alert-icon bg-{{ 'danger' if category == 'error' else category }}-subtle text-{{ 'danger' if category == 'error' else category }} rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                        {% if category == 'error' %}
+                                            <i class="fa-solid fa-circle-exclamation fs-5"></i>
+                                        {% elif category == 'success' %}
+                                            <i class="fa-solid fa-circle-check fs-5"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-circle-info fs-5"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1 text-dark fw-medium">
+                                        {{ message }}
+                                    </div>
+                                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer border-top py-4 mt-auto">
+        <div class="container text-center text-muted">
+            <small>&copy; 2026 ABS Vidhya Mandhir Election System. Engineered for efficiency and security.</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

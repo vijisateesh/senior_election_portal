@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Success - ABS Vidhya Mandhir Election Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 col-lg-6 text-center">
+        
+        <!-- Success Card -->
+        <div class="card border-0 rounded-4 shadow p-5" style="background-color: var(--bg-card); color: var(--text-primary);">
+            
+            <!-- Success Icon Animation -->
+            <div class="d-flex justify-content-center mb-4">
+                <div class="bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; animation: pulse 2s infinite;">
+                    <i class="fa-solid fa-circle-check fs-1" style="font-size: 3.5rem !important;"></i>
+                </div>
+            </div>
+            
+            <h1 class="display-6 fw-extrabold text-success mb-3">Vote Recorded!</h1>
+            
+            <p class="fs-5 text-muted mb-4">
+                Your vote has been recorded successfully. Thank you for participating in the ABS Vidhya Mandhir Student Council Election.
+            </p>
+            
+            <!-- Progress Bar / Redirect indicator -->
+            <div class="text-start mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="small fw-semibold text-muted">Redirecting for next student...</span>
+                    <span class="small fw-bold text-primary" id="countdown-label">5s</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="countdown-bar"></div>
+                </div>
+            </div>
+            
+            <!-- Manual Redirect Button -->
+            <a href="{{ url_for('vote_page') }}" class="btn btn-outline-primary w-100 py-3 rounded-3 fw-bold">
+                <i class="fa-solid fa-rotate-left me-2"></i> Return to Voting Page Now
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 20px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let timeLeft = 5;
+    const label = document.getElementById('countdown-label');
+    
+    // Interval for numerical countdown update
+    const countdownInterval = setInterval(function() {
+        timeLeft--;
+        if (label) {
+            label.textContent = timeLeft + 's';
+        }
+        if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+        }
+    }, 1000);
+
+    // Timeout to redirect page
+    setTimeout(function() {
+        window.location.href = "{{ url_for('vote_page') }}";
+    }, 5000);
+});
+</script>
+{% endblock %}
